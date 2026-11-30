@@ -157,4 +157,334 @@ interface workflow-service {
   signal-with-start-workflow: func(
     request: signal-with-start-workflow-request,
   ) -> signal-with-start-workflow-response;
+  use nexus:temporal-types/model@1.0.0.{
+    payload,
+    workflow-type,
+  };
+
+  /// @nexus.proto "temporal.api.common.v1.ActivityType"
+  record activity-type {
+    name: string,
+  }
+
+  /// @nexus.proto "temporal.api.enums.v1.ActivityIdReusePolicy"
+  enum activity-id-reuse-policy {
+    activity-id-reuse-policy-unspecified,
+    activity-id-reuse-policy-allow-duplicate,
+    activity-id-reuse-policy-allow-duplicate-failed-only,
+    activity-id-reuse-policy-reject-duplicate,
+  }
+
+  /// @nexus.proto "temporal.api.enums.v1.ActivityIdConflictPolicy"
+  enum activity-id-conflict-policy {
+    activity-id-conflict-policy-unspecified,
+    activity-id-conflict-policy-fail,
+    activity-id-conflict-policy-use-existing,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Callback.Nexus.HeaderEntry"
+  record callback-nexus-header-entry {
+    key: string,
+    value: string,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Callback.Nexus"
+  record callback-nexus {
+    url: string,
+    header: list<callback-nexus-header-entry>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Callback.Internal"
+  record callback-internal {
+    data: list<u8>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Callback.NexusHandler"
+  record callback-nexus-handler {
+    task-queue-name: string,
+    service: string,
+    operation: string,
+    source-context: option<payload>,
+  }
+
+  /// Protobuf oneof `temporal.api.common.v1.Callback.variant`.
+  /// @nexus.proto "temporal.api.common.v1.Callback.variant"
+  variant callback-variant {
+    nexus(callback-nexus),
+    internal(callback-internal),
+    nexus-handler(callback-nexus-handler),
+  }
+
+  /// @nexus.proto "temporal.api.enums.v1.EventType"
+  enum event-type {
+    event-type-unspecified,
+    event-type-workflow-execution-started,
+    event-type-workflow-execution-completed,
+    event-type-workflow-execution-failed,
+    event-type-workflow-execution-timed-out,
+    event-type-workflow-task-scheduled,
+    event-type-workflow-task-started,
+    event-type-workflow-task-completed,
+    event-type-workflow-task-timed-out,
+    event-type-workflow-task-failed,
+    event-type-activity-task-scheduled,
+    event-type-activity-task-started,
+    event-type-activity-task-completed,
+    event-type-activity-task-failed,
+    event-type-activity-task-timed-out,
+    event-type-activity-task-cancel-requested,
+    event-type-activity-task-canceled,
+    event-type-timer-started,
+    event-type-timer-fired,
+    event-type-timer-canceled,
+    event-type-workflow-execution-cancel-requested,
+    event-type-workflow-execution-canceled,
+    event-type-request-cancel-external-workflow-execution-initiated,
+    event-type-request-cancel-external-workflow-execution-failed,
+    event-type-external-workflow-execution-cancel-requested,
+    event-type-marker-recorded,
+    event-type-workflow-execution-signaled,
+    event-type-workflow-execution-terminated,
+    event-type-workflow-execution-continued-as-new,
+    event-type-start-child-workflow-execution-initiated,
+    event-type-start-child-workflow-execution-failed,
+    event-type-child-workflow-execution-started,
+    event-type-child-workflow-execution-completed,
+    event-type-child-workflow-execution-failed,
+    event-type-child-workflow-execution-canceled,
+    event-type-child-workflow-execution-timed-out,
+    event-type-child-workflow-execution-terminated,
+    event-type-signal-external-workflow-execution-initiated,
+    event-type-signal-external-workflow-execution-failed,
+    event-type-external-workflow-execution-signaled,
+    event-type-upsert-workflow-search-attributes,
+    event-type-workflow-execution-update-admitted,
+    event-type-workflow-execution-update-accepted,
+    event-type-workflow-execution-update-rejected,
+    event-type-workflow-execution-update-completed,
+    event-type-workflow-properties-modified-externally,
+    event-type-activity-properties-modified-externally,
+    event-type-workflow-properties-modified,
+    event-type-nexus-operation-scheduled,
+    event-type-nexus-operation-started,
+    event-type-nexus-operation-completed,
+    event-type-nexus-operation-failed,
+    event-type-nexus-operation-canceled,
+    event-type-nexus-operation-timed-out,
+    event-type-nexus-operation-cancel-requested,
+    event-type-workflow-execution-options-updated,
+    event-type-nexus-operation-cancel-request-completed,
+    event-type-nexus-operation-cancel-request-failed,
+    event-type-workflow-execution-paused,
+    event-type-workflow-execution-unpaused,
+    event-type-workflow-execution-time-skipping-transitioned,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.WorkflowEvent.EventReference"
+  record link-workflow-event-event-reference {
+    event-id: option<s64>,
+    event-type: option<event-type>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.WorkflowEvent.RequestIdReference"
+  record link-workflow-event-request-id-reference {
+    request-id: string,
+    event-type: option<event-type>,
+  }
+
+  /// Protobuf oneof `temporal.api.common.v1.Link.WorkflowEvent.reference`.
+  /// @nexus.proto "temporal.api.common.v1.Link.WorkflowEvent.reference"
+  variant link-workflow-event-reference {
+    event-ref(link-workflow-event-event-reference),
+    request-id-ref(link-workflow-event-request-id-reference),
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.WorkflowEvent"
+  record link-workflow-event {
+    namespace: string,
+    workflow-id: string,
+    run-id: string,
+    reference: option<link-workflow-event-reference>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.BatchJob"
+  record link-batch-job {
+    job-id: string,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.Activity"
+  record link-activity {
+    namespace: string,
+    activity-id: string,
+    run-id: string,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.NexusOperation"
+  record link-nexus-operation {
+    namespace: string,
+    operation-id: string,
+    run-id: string,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.Workflow"
+  record link-workflow {
+    namespace: string,
+    workflow-id: string,
+    run-id: string,
+    reason: string,
+  }
+
+  /// @nexus.proto "temporal.api.enums.v1.ExecutionType"
+  enum execution-type {
+    execution-type-unspecified,
+    execution-type-workflow,
+    execution-type-activity,
+    execution-type-nexus-operation,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Execution"
+  record execution {
+    %type: option<execution-type>,
+    business-id: string,
+    run-id: string,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link.Callback"
+  record link-callback {
+    namespace: string,
+    execution: option<execution>,
+    component-path: list<string>,
+    request-id: string,
+  }
+
+  /// Protobuf oneof `temporal.api.common.v1.Link.variant`.
+  /// @nexus.proto "temporal.api.common.v1.Link.variant"
+  variant link-variant {
+    workflow-event(link-workflow-event),
+    batch-job(link-batch-job),
+    activity(link-activity),
+    nexus-operation(link-nexus-operation),
+    workflow(link-workflow),
+    callback(link-callback),
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Link"
+  record link {
+    %variant: option<link-variant>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.Callback"
+  record callback {
+    %variant: option<callback-variant>,
+    links: list<link>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.OnConflictOptions"
+  record on-conflict-options {
+    attach-request-id: option<bool>,
+    attach-completion-callbacks: option<bool>,
+    attach-links: option<bool>,
+  }
+
+  /// @nexus.proto "temporal.api.nexus.v1.PropagatedSerializationContext"
+  record propagated-serialization-context {
+    endpoint: string,
+    service: string,
+    operation: string,
+  }
+
+  /// @nexus.proto "temporal.api.workflowservice.v1.StartActivityExecutionRequest"
+  record start-activity-execution-request {
+    namespace: string,
+    identity: string,
+    request-id: string,
+    activity-id: string,
+    activity-type: option<activity-type>,
+    task-queue: option<task-queue>,
+    schedule-to-close-timeout: option<duration>,
+    schedule-to-start-timeout: option<duration>,
+    start-to-close-timeout: option<duration>,
+    heartbeat-timeout: option<duration>,
+    retry-policy: option<retry-policy>,
+    input: option<payloads>,
+    id-reuse-policy: option<activity-id-reuse-policy>,
+    id-conflict-policy: option<activity-id-conflict-policy>,
+    search-attributes: option<search-attributes>,
+    header: option<header>,
+    user-metadata: option<user-metadata>,
+    priority: option<priority>,
+    completion-callbacks: list<callback>,
+    links: list<link>,
+    on-conflict-options: option<on-conflict-options>,
+    start-delay: option<duration>,
+    propagated-nexus-serialization-context: option<propagated-serialization-context>,
+    request-eager-execution: option<bool>,
+  }
+
+  /// @nexus.proto "temporal.api.common.v1.WorkflowExecution"
+  record workflow-execution {
+    workflow-id: string,
+    run-id: string,
+  }
+
+  /// @nexus.proto "google.protobuf.Timestamp"
+  record timestamp {
+    seconds: option<s64>,
+    nanos: option<s32>,
+  }
+
+  /// @nexus.proto "temporal.api.taskqueue.v1.PollerScalingDecision"
+  record poller-scaling-decision {
+    poll-request-delta-suggestion: option<s32>,
+  }
+
+  /// @nexus.proto "temporal.api.taskqueue.v1.PollerGroupInfo"
+  record poller-group-info {
+    id: string,
+    weight: option<f32>,
+  }
+
+  /// @nexus.proto "temporal.api.taskqueue.v1.PollerGroupsInfo"
+  record poller-groups-info {
+    version: option<s64>,
+    poller-groups: list<poller-group-info>,
+  }
+
+  /// @nexus.proto "temporal.api.workflowservice.v1.PollActivityTaskQueueResponse"
+  record poll-activity-task-queue-response {
+    task-token: list<u8>,
+    workflow-namespace: string,
+    workflow-type: option<workflow-type>,
+    workflow-execution: option<workflow-execution>,
+    activity-type: option<activity-type>,
+    activity-id: string,
+    header: option<header>,
+    input: option<payloads>,
+    heartbeat-details: option<payloads>,
+    scheduled-time: option<timestamp>,
+    current-attempt-scheduled-time: option<timestamp>,
+    started-time: option<timestamp>,
+    attempt: option<s32>,
+    schedule-to-close-timeout: option<duration>,
+    start-to-close-timeout: option<duration>,
+    heartbeat-timeout: option<duration>,
+    retry-policy: option<retry-policy>,
+    poller-scaling-decision: option<poller-scaling-decision>,
+    priority: option<priority>,
+    activity-run-id: string,
+    poller-group-infos: list<poller-group-info>,
+    poller-groups-info: option<poller-groups-info>,
+    propagated-nexus-serialization-context: option<propagated-serialization-context>,
+  }
+
+  /// @nexus.proto "temporal.api.workflowservice.v1.StartActivityExecutionResponse"
+  record start-activity-execution-response {
+    run-id: string,
+    started: option<bool>,
+    link: option<link>,
+    eager-activity-task: option<poll-activity-task-queue-response>,
+  }
+  start-activity-execution: func(
+    request: start-activity-execution-request,
+  ) -> start-activity-execution-response;
 }
