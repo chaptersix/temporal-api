@@ -1711,6 +1711,8 @@ service WorkflowService {
     // Returns an `ActivityExecutionAlreadyStarted` error if an instance already exists with same activity ID in this namespace
     // unless permitted by the specified ID conflict policy.
     rpc StartActivityExecution (StartActivityExecutionRequest) returns (StartActivityExecutionResponse) {
+        option (nexusannotations.v1.operation).tags = "exposed";
+
         option (google.api.http) = {
             post: "/namespaces/{namespace}/activities/{activity_id}"
             body: "*"
