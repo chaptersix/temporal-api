@@ -328,4 +328,8 @@ message NewActivityExecutionInfo {
 
     // Priority metadata.
     temporal.api.common.v1.Priority priority = 13;
+
+    // Time to wait before making the first activity task available for dispatch. The activity execution exists
+    // during this delay. Not applied to retry attempts.
+    google.protobuf.Duration start_delay = 14;
 }

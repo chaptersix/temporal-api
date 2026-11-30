@@ -13912,6 +13912,12 @@ components:
           allOf:
             - $ref: '#/components/schemas/Priority'
           description: Priority metadata.
+        startDelay:
+          pattern: ^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,9})?s$
+          type: string
+          description: |-
+            Time to wait before making the first activity task available for dispatch. The activity execution exists
+             during this delay. Not applied to retry attempts.
       description: |-
         Options for starting a standalone activity from a Schedule.
          The scheduler supplies namespace, request identity, completion callbacks, start timing,

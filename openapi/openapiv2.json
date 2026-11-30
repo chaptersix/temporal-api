@@ -10,6 +10,9 @@
     },
     {
       "name": "OperatorService"
+    },
+    {
+      "name": "ActivityService"
     }
   ],
   "consumes": [
@@ -497,7 +500,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/WorkflowServiceStartActivityExecutionBody"
+              "$ref": "#/definitions/v1WorkflowServiceStartActivityExecutionBody"
             }
           }
         ],
@@ -6152,7 +6155,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/WorkflowServiceStartActivityExecutionBody"
+              "$ref": "#/definitions/v1WorkflowServiceStartActivityExecutionBody"
             }
           }
         ],
@@ -12563,107 +12566,6 @@
       },
       "description": "Keep the parameters in sync with:\n  - temporal.api.batch.v1.BatchOperationSignal.\n  - temporal.api.workflow.v1.PostResetOperation.SignalWorkflow."
     },
-    "WorkflowServiceStartActivityExecutionBody": {
-      "type": "object",
-      "properties": {
-        "identity": {
-          "type": "string",
-          "title": "The identity of the client who initiated this request"
-        },
-        "requestId": {
-          "type": "string",
-          "description": "A unique identifier for this start request. Typically UUIDv4."
-        },
-        "activityType": {
-          "$ref": "#/definitions/v1ActivityType",
-          "description": "The type of the activity, a string that corresponds to a registered activity on a worker."
-        },
-        "taskQueue": {
-          "$ref": "#/definitions/v1TaskQueue",
-          "description": "Task queue to schedule this activity on."
-        },
-        "scheduleToCloseTimeout": {
-          "type": "string",
-          "description": "Indicates how long the caller is willing to wait for an activity completion. Limits how long\nretries will be attempted. Either this or `start_to_close_timeout` must be specified.\n"
-        },
-        "scheduleToStartTimeout": {
-          "type": "string",
-          "description": "Limits time an activity task can stay in a task queue before a worker picks it up. This\ntimeout is always non retryable, as all a retry would achieve is to put it back into the same\nqueue. Defaults to `schedule_to_close_timeout` if not specified.\n"
-        },
-        "startToCloseTimeout": {
-          "type": "string",
-          "description": "Maximum time an activity is allowed to execute after being picked up by a worker. This\ntimeout is always retryable. Either this or `schedule_to_close_timeout` must be\nspecified.\n"
-        },
-        "heartbeatTimeout": {
-          "type": "string",
-          "description": "Maximum permitted time between successful worker heartbeats."
-        },
-        "retryPolicy": {
-          "$ref": "#/definitions/v1RetryPolicy",
-          "description": "The retry policy for the activity. Will never exceed `schedule_to_close_timeout`."
-        },
-        "input": {
-          "$ref": "#/definitions/v1Payloads",
-          "description": "Serialized arguments to the activity. These are passed as arguments to the activity function."
-        },
-        "idReusePolicy": {
-          "$ref": "#/definitions/v1ActivityIdReusePolicy",
-          "description": "Defines whether to allow re-using the activity id from a previously *closed* activity.\nThe default policy is ACTIVITY_ID_REUSE_POLICY_ALLOW_DUPLICATE."
-        },
-        "idConflictPolicy": {
-          "$ref": "#/definitions/v1ActivityIdConflictPolicy",
-          "description": "Defines how to resolve an activity id conflict with a *running* activity.\nThe default policy is ACTIVITY_ID_CONFLICT_POLICY_FAIL."
-        },
-        "searchAttributes": {
-          "$ref": "#/definitions/v1SearchAttributes",
-          "description": "Search attributes for indexing."
-        },
-        "header": {
-          "$ref": "#/definitions/v1Header",
-          "description": "Header for context propagation and tracing purposes."
-        },
-        "userMetadata": {
-          "$ref": "#/definitions/v1UserMetadata",
-          "description": "Metadata for use by user interfaces to display the fixed as-of-start summary and details of the activity."
-        },
-        "priority": {
-          "$ref": "#/definitions/v1Priority",
-          "description": "Priority metadata."
-        },
-        "completionCallbacks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/commonV1Callback"
-          },
-          "description": "Callbacks to be called by the server when this activity reaches a terminal state.\nCallback addresses must be whitelisted in the server's dynamic configuration."
-        },
-        "links": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/apiCommonV1Link"
-          },
-          "description": "Links to be associated with the activity. Callbacks may also have associated links;\nlinks already included with a callback should not be duplicated here."
-        },
-        "onConflictOptions": {
-          "$ref": "#/definitions/apiCommonV1OnConflictOptions",
-          "description": "Options for handling conflicts when using ACTIVITY_ID_CONFLICT_POLICY_USE_EXISTING."
-        },
-        "startDelay": {
-          "type": "string",
-          "description": "Time to wait before making the first activity task available for dispatch. This delay is not applied to retry attempts."
-        },
-        "propagatedNexusSerializationContext": {
-          "$ref": "#/definitions/v1PropagatedSerializationContext",
-          "description": "Serialization context propagated from the Nexus caller that started this activity."
-        },
-        "requestEagerExecution": {
-          "type": "boolean",
-          "description": "Request that the first activity task be returned directly in the start response instead of\nbeing dispatched through a task queue. If set to true, the caller is expected to have a\nworker available and capable of processing the task. The returned task will be marked as\nstarted. The server may ignore this request."
-        }
-      }
-    },
     "WorkflowServiceStartBatchOperationBody": {
       "type": "object",
       "properties": {
@@ -17697,6 +17599,10 @@
         "priority": {
           "$ref": "#/definitions/v1Priority",
           "description": "Priority metadata."
+        },
+        "startDelay": {
+          "type": "string",
+          "description": "Time to wait before making the first activity task available for dispatch. The activity execution exists\nduring this delay. Not applied to retry attempts."
         }
       },
       "description": "Options for starting a standalone activity from a Schedule.\nThe scheduler supplies namespace, request identity, completion callbacks, start timing,\nand ID reuse/conflict policies. Previous invocation results/failures are not inputs."
@@ -22990,6 +22896,107 @@
         }
       },
       "description": "Execution reference and recorded status of a scheduled Workflow.\nALLOW_ALL actions retain their start-only status rather than terminal updates."
+    },
+    "v1WorkflowServiceStartActivityExecutionBody": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "title": "The identity of the client who initiated this request"
+        },
+        "requestId": {
+          "type": "string",
+          "description": "A unique identifier for this start request. Typically UUIDv4."
+        },
+        "activityType": {
+          "$ref": "#/definitions/v1ActivityType",
+          "description": "The type of the activity, a string that corresponds to a registered activity on a worker."
+        },
+        "taskQueue": {
+          "$ref": "#/definitions/v1TaskQueue",
+          "description": "Task queue to schedule this activity on."
+        },
+        "scheduleToCloseTimeout": {
+          "type": "string",
+          "description": "Indicates how long the caller is willing to wait for an activity completion. Limits how long\nretries will be attempted. Either this or `start_to_close_timeout` must be specified.\n"
+        },
+        "scheduleToStartTimeout": {
+          "type": "string",
+          "description": "Limits time an activity task can stay in a task queue before a worker picks it up. This\ntimeout is always non retryable, as all a retry would achieve is to put it back into the same\nqueue. Defaults to `schedule_to_close_timeout` if not specified.\n"
+        },
+        "startToCloseTimeout": {
+          "type": "string",
+          "description": "Maximum time an activity is allowed to execute after being picked up by a worker. This\ntimeout is always retryable. Either this or `schedule_to_close_timeout` must be\nspecified.\n"
+        },
+        "heartbeatTimeout": {
+          "type": "string",
+          "description": "Maximum permitted time between successful worker heartbeats."
+        },
+        "retryPolicy": {
+          "$ref": "#/definitions/v1RetryPolicy",
+          "description": "The retry policy for the activity. Will never exceed `schedule_to_close_timeout`."
+        },
+        "input": {
+          "$ref": "#/definitions/v1Payloads",
+          "description": "Serialized arguments to the activity. These are passed as arguments to the activity function."
+        },
+        "idReusePolicy": {
+          "$ref": "#/definitions/v1ActivityIdReusePolicy",
+          "description": "Defines whether to allow re-using the activity id from a previously *closed* activity.\nThe default policy is ACTIVITY_ID_REUSE_POLICY_ALLOW_DUPLICATE."
+        },
+        "idConflictPolicy": {
+          "$ref": "#/definitions/v1ActivityIdConflictPolicy",
+          "description": "Defines how to resolve an activity id conflict with a *running* activity.\nThe default policy is ACTIVITY_ID_CONFLICT_POLICY_FAIL."
+        },
+        "searchAttributes": {
+          "$ref": "#/definitions/v1SearchAttributes",
+          "description": "Search attributes for indexing."
+        },
+        "header": {
+          "$ref": "#/definitions/v1Header",
+          "description": "Header for context propagation and tracing purposes."
+        },
+        "userMetadata": {
+          "$ref": "#/definitions/v1UserMetadata",
+          "description": "Metadata for use by user interfaces to display the fixed as-of-start summary and details of the activity."
+        },
+        "priority": {
+          "$ref": "#/definitions/v1Priority",
+          "description": "Priority metadata."
+        },
+        "completionCallbacks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/commonV1Callback"
+          },
+          "description": "Callbacks to be called by the server when this activity reaches a terminal state.\nCallback addresses must be whitelisted in the server's dynamic configuration."
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apiCommonV1Link"
+          },
+          "description": "Links to be associated with the activity. Callbacks may also have associated links;\nlinks already included with a callback should not be duplicated here."
+        },
+        "onConflictOptions": {
+          "$ref": "#/definitions/apiCommonV1OnConflictOptions",
+          "description": "Options for handling conflicts when using ACTIVITY_ID_CONFLICT_POLICY_USE_EXISTING."
+        },
+        "startDelay": {
+          "type": "string",
+          "description": "Time to wait before making the first activity task available for dispatch. This delay is not applied to retry attempts."
+        },
+        "propagatedNexusSerializationContext": {
+          "$ref": "#/definitions/v1PropagatedSerializationContext",
+          "description": "Serialization context propagated from the Nexus caller that started this activity."
+        },
+        "requestEagerExecution": {
+          "type": "boolean",
+          "description": "Request that the first activity task be returned directly in the start response instead of\nbeing dispatched through a task queue. If set to true, the caller is expected to have a\nworker available and capable of processing the task. The returned task will be marked as\nstarted. The server may ignore this request."
+        }
+      }
     },
     "v1WorkflowTaskCompletedEventAttributes": {
       "type": "object",

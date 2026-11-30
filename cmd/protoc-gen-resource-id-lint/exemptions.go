@@ -63,4 +63,7 @@ var exemptions = map[string]struct{}{
 	"OperatorService.UpdateNexusEndpoint": {},
 	"OperatorService.DeleteNexusEndpoint": {},
 	"OperatorService.ListNexusEndpoints":  {},
+
+	// ActivityService is a Nexus service, not served over gRPC.
+	"ActivityService.StartActivityExecution": {},
 }
