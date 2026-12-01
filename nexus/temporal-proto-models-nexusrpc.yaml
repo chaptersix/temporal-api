@@ -17,8 +17,6 @@ services:
           $pythonRef: temporalio.api.workflowservice.v1.SignalWithStartWorkflowExecutionResponse
           $rubyRef: Temporalio::Api::WorkflowService::V1::SignalWithStartWorkflowExecutionResponse
           $typescriptRef: '@temporalio/api/workflowservice/v1.SignalWithStartWorkflowExecutionResponse'
-  temporal.api.activityservice.v1.ActivityService:
-    operations:
       StartActivityExecution:
         input:
           $dotnetRef: Temporalio.Api.WorkflowService.V1.StartActivityExecutionRequest

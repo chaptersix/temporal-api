@@ -15,12 +15,6 @@ lint:
   ignore:
     - cmd
     - google
-  ignore_only:
-    # System Nexus services expose existing WorkflowService RPCs as Nexus operations, reusing their request and
-    # response types. buf reports the reuse on both services.
-    RPC_REQUEST_RESPONSE_UNIQUE:
-      - temporal/api/activityservice
-      - temporal/api/workflowservice/v1/service.proto
   disallow_comment_ignores: true
 breaking:
   use:
