@@ -17,18 +17,3 @@ services:
           $pythonRef: temporalio.api.workflowservice.v1.SignalWithStartWorkflowExecutionResponse
           $rubyRef: Temporalio::Api::WorkflowService::V1::SignalWithStartWorkflowExecutionResponse
           $typescriptRef: '@temporalio/api/workflowservice/v1.SignalWithStartWorkflowExecutionResponse'
-      StartActivityExecution:
-        input:
-          $dotnetRef: Temporalio.Api.WorkflowService.V1.StartActivityExecutionRequest
-          $goRef: go.temporal.io/api/workflowservice/v1.StartActivityExecutionRequest
-          $javaRef: io.temporal.api.workflowservice.v1.StartActivityExecutionRequest
-          $pythonRef: temporalio.api.workflowservice.v1.StartActivityExecutionRequest
-          $rubyRef: Temporalio::Api::WorkflowService::V1::StartActivityExecutionRequest
-          $typescriptRef: '@temporalio/api/workflowservice/v1.StartActivityExecutionRequest'
-        output:
-          $dotnetRef: Temporalio.Api.WorkflowService.V1.StartActivityExecutionResponse
-          $goRef: go.temporal.io/api/workflowservice/v1.StartActivityExecutionResponse
-          $javaRef: io.temporal.api.workflowservice.v1.StartActivityExecutionResponse
-          $pythonRef: temporalio.api.workflowservice.v1.StartActivityExecutionResponse
-          $rubyRef: Temporalio::Api::WorkflowService::V1::StartActivityExecutionResponse
-          $typescriptRef: '@temporalio/api/workflowservice/v1.StartActivityExecutionResponse'

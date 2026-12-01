@@ -17697,6 +17697,10 @@
         "priority": {
           "$ref": "#/definitions/v1Priority",
           "description": "Priority metadata."
+        },
+        "startDelay": {
+          "type": "string",
+          "description": "Time to wait before making the first activity task available for dispatch. The activity execution exists\nduring this delay. Not applied to retry attempts."
         }
       },
       "description": "Options for starting a standalone activity from a Schedule.\nThe scheduler supplies namespace, request identity, completion callbacks, start timing,\nand ID reuse/conflict policies. Previous invocation results/failures are not inputs."
